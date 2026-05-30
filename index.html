@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>ระบบเช็คชื่อเข้าแถวตอนเช้า ม.2/2 - Signature V3</title>
+  <style>
+
+    :root {
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-400: #60a5fa;
+      --blue-600: #2563eb;
+      --blue-800: #1e3a8a;
+      --pink-50: #fdf2f8;
+      --pink-100: #fce7f3;
+      --pink-200: #fbcfe8;
+      --pink-400: #f472b6;
+      --pink-500: #ec4899;
+      --purple-100: #ede9fe;
+      --purple-500: #8b5cf6;
+      --ink: #24324b;
+      --muted: #64748b;
+      --card: rgba(255,255,255,.86);
+      --shadow: 0 16px 38px rgba(37, 99, 235, .13);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      overflow-x: hidden;
+      font-family: "Sukhumvit Set", "Sukhumvit", "Prompt", system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 5%, rgba(244, 114, 182, .35), transparent 28%),
+        radial-gradient(circle at 92% 0%, rgba(96, 165, 250, .38), transparent 30%),
+        radial-gradient(circle at 55% 38%, rgba(196, 181, 253, .22), transparent 36%),
+        linear-gradient(160deg, #eff6ff 0%, #fff7fb 48%, #eef2ff 100%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 14px 34px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 23px 18px 19px;
+      border-radius: 32px;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, .96), rgba(96, 165, 250, .88) 45%, rgba(244, 114, 182, .86));
+      box-shadow: 0 18px 40px rgba(37, 99, 235, .24);
+      color: white;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 31px;
+      background: linear-gradient(145deg, rgba(255,255,255,.18), transparent 45%);
+      z-index: -1;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      right: -48px;
+      top: -50px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.22);
+      box-shadow: -78px 132px 0 rgba(255,255,255,.13);
+    }
+
+    .badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.24);
+      border: 1px solid rgba(255,255,255,.34);
+      font-weight: 700;
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      position: relative;
+      z-index: 1;
+      margin: 13px 0 4px;
+      font-size: 27px;
+      line-height: 1.16;
+      letter-spacing: -.2px;
+      font-weight: 900;
+      text-shadow: 0 2px 12px rgba(30, 58, 138, .24);
+    }
+
+    .subtitle {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255,255,255,.9);
+      font-weight: 500;
+    }
+
+    .panel {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.78);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      backdrop-filter: blur(14px);
+    }
+
+    label.small {
+      display: block;
+      font-size: 13px;
+      color: #475569;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    input[type="date"], input[type="file"] {
+      width: 100%;
+      border: 1px solid #dbeafe;
+      outline: none;
+      background: linear-gradient(135deg, #ffffff, #fdf2f8);
+      border-radius: 17px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .summary-card {
+      text-align: center;
+      padding: 11px 6px;
+      border-radius: 19px;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, .08);
+      border: 1px solid rgba(255,255,255,.72);
+    }
+
+    .summary-card span {
+      display: block;
+      font-size: 22px;
+      margin-top: 1px;
+    }
+
+    .present { background: #dcfce7; color: #166534; }
+    .absent { background: #ffe4e6; color: #be123c; }
+    .leave { background: #dbeafe; color: #1d4ed8; }
+    .late { background: #fef3c7; color: #b45309; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 17px;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active { transform: scale(.98); }
+
+    .main-btn {
+      width: 100%;
+      padding: 14px 12px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed 54%, #ec4899);
+      color: white;
+      box-shadow: 0 14px 26px rgba(124, 58, 237, .24);
+    }
+
+    .light-btn {
+      width: 100%;
+      padding: 14px 12px;
+      background: linear-gradient(135deg, #eff6ff, #fdf2f8);
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 3px 10px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+
+    .section-title small {
+      color: #ec4899;
+      font-weight: 700;
+    }
+
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .student-card {
+      background: rgba(255,255,255,.9);
+      border-radius: 24px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, .09);
+      padding: 13px;
+      border: 1px solid rgba(219, 234, 254, .95);
+    }
+
+    .student-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .num {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #dbeafe, #fce7f3);
+      color: #1d4ed8;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+    }
+
+    .student-name {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .student-name strong {
+      display: block;
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .student-name small {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .status-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .status-btn {
+      padding: 10px 4px;
+      font-size: 14px;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .status-btn.active {
+      color: white;
+      box-shadow: 0 10px 18px rgba(37, 99, 235, .17);
+      transform: translateY(-1px);
+    }
+
+    .status-btn[data-status="มา"].active { background: linear-gradient(135deg, #22c55e, #86efac); }
+    .status-btn[data-status="ขาด"].active { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+    .status-btn[data-status="ลา"].active { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+    .status-btn[data-status="สาย"].active { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+
+    .hint {
+      margin: 8px 3px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 400;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .photo-preview {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      object-fit: cover;
+      width: 100%;
+      background: #e2e8f0;
+      border: 3px solid white;
+      box-shadow: 0 10px 19px rgba(37, 99, 235, .14);
+    }
+
+    .preview-wrap {
+      display: none;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .preview-wrap.show { display: block; }
+
+    .report-image {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #dbeafe;
+      background: white;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin: 18px 0 0;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    @media (min-width: 720px) {
+      body { padding: 24px 0; }
+      .app { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="badge">🌤️ ระบบสำหรับครูประจำชั้น</div>
+      <h1>เช็คชื่อเข้าแถวตอนเช้า</h1>
+      <p class="subtitle">ม.2/2 · โรงเรียนบ้านหนองไม้งาม 2</p>
+    </header>
+
+    <section class="panel">
+      <label class="small" for="dateInput">เลือกวันที่เข้าแถว</label>
+      <input type="date" id="dateInput" />
+    </section>
+
+    <section class="panel">
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="toolbar">
+        <button class="light-btn" id="setAllPresentBtn">ตั้งทุกคนเป็น “มา”</button>
+        <button class="main-btn" id="reportBtn">สร้างรายงานเป็นภาพ</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <label class="small" for="photoInput">แนบภาพถ่ายการเข้าแถว สูงสุด 3 ภาพ</label>
+      <input type="file" id="photoInput" accept="image/*" multiple />
+      <p class="hint">ภาพที่แนบจะแสดงในรายงาน A4 ใต้รายชื่อนักเรียน เหมาะสำหรับส่งใน LINE กลุ่มผู้ปกครอง</p>
+      <div class="photo-grid" id="photoPreview"></div>
+    </section>
+
+    <div class="section-title">
+      <span>รายชื่อนักเรียน 19 คน</span>
+      <small>ค่าเริ่มต้น: มา</small>
+    </div>
+    <section class="student-list" id="studentList"></section>
+
+    <section class="preview-wrap" id="previewWrap">
+      <div class="section-title"><span>ตัวอย่างรายงาน</span></div>
+      <img class="report-image" id="reportPreview" alt="ตัวอย่างรายงานเช็คชื่อ" />
+      <div class="toolbar">
+        <button class="main-btn" id="downloadBtn">ดาวน์โหลดรายงาน PNG</button>
+        <button class="light-btn" id="scrollTopBtn">กลับไปเช็คชื่อ</button>
+      </div>
+    </section>
+
+    <p class="footer-note">ไฟล์เดียว ใช้งานบนมือถือ ไม่บันทึกข้อมูลลงฐานข้อมูล · Signature V3</p>
+  </main>
+
+  <script>
+    // =========================================================
+    // จุดแก้ไขรายชื่อนักเรียน: แก้ข้อมูลใน students ได้ที่นี่
+    // หมายเหตุ: เลขประจำตัวประชาชนเก็บไว้ใน array ตามข้อมูลต้นฉบับ
+    // แต่จะไม่แสดงบนหน้าเว็บและไม่แสดงในรายงาน
+    // =========================================================
+    const students = [
+      { no: 1, citizenId: "1448900035406", studentId: "4225", name: "เด็กชายธีรพัฒน์ เมรุด", gender: "ชาย" },
+      { no: 2, citizenId: "1190201161378", studentId: "4228", name: "เด็กชายมนัสวี เห็นสม", gender: "ชาย" },
+      { no: 3, citizenId: "1319300107653", studentId: "4229", name: "เด็กชายอนันดา เมียดเตียบ", gender: "ชาย" },
+      { no: 4, citizenId: "1749901419231", studentId: "4230", name: "เด็กชายญาณุวัฒน์ สากุลา", gender: "ชาย" },
+      { no: 5, citizenId: "1319300105642", studentId: "4231", name: "เด็กชายศราวุฒิ อินทพัฒน์", gender: "ชาย" },
+      { no: 6, citizenId: "1319300106487", studentId: "4248", name: "เด็กชายกรวัฒน์ เกตุเวชสุริยา", gender: "ชาย" },
+      { no: 7, citizenId: "1129902373302", studentId: "4249", name: "เด็กชายณัฐภูมิ เถลิงรัมย์", gender: "ชาย" },
+      { no: 8, citizenId: "1319000062646", studentId: "4255", name: "เด็กชายอัจฉริยะ สมนอก", gender: "ชาย" },
+      { no: 9, citizenId: "1319000063421", studentId: "4296", name: "เด็กชายณัฐวุฒิ จะเรตรัมย์", gender: "ชาย" },
+      { no: 10, citizenId: "1319300106657", studentId: "4679", name: "เด็กชายพรชัย บุญประโคน", gender: "ชาย" },
+      { no: 11, citizenId: "1319300106118", studentId: "4680", name: "เด็กชายธิวา พิประโคน", gender: "ชาย" },
+      { no: 12, citizenId: "1319300106053", studentId: "4238", name: "เด็กหญิงนภัสวรรณ สิงห์เชื้อ", gender: "หญิง" },
+      { no: 13, citizenId: "1319300108200", studentId: "4241", name: "เด็กหญิงมานิตา อุตส่าห์ค้า", gender: "หญิง" },
+      { no: 14, citizenId: "1319000060937", studentId: "4260", name: "เด็กหญิงปวีณ์ธิดา ขันเพีย", gender: "หญิง" },
+      { no: 15, citizenId: "1319300106894", studentId: "4261", name: "เด็กหญิงกานต์ธิดา เพ็งพล", gender: "หญิง" },
+      { no: 16, citizenId: "1319300109443", studentId: "4262", name: "เด็กหญิงซานา โทริเซ่น", gender: "หญิง" },
+      { no: 17, citizenId: "1319000060473", studentId: "4266", name: "เด็กหญิงณัฐนิชา หาญประโคน", gender: "หญิง" },
+      { no: 18, citizenId: "1319300107921", studentId: "4355", name: "เด็กหญิงปภาดา ธรรมานุกูลวงศ์", gender: "หญิง" },
+      { no: 19, citizenId: "1319300106622", studentId: "4409", name: "เด็กหญิงจิรัชญา มิตรชอบ", gender: "หญิง" }
+    ];
+
+    const STATUS_LIST = ["มา", "ขาด", "ลา", "สาย"];
+    const statusClass = { "มา": "present", "ขาด": "absent", "ลา": "leave", "สาย": "late" };
+    const statusColors = {
+      "มา": { bg: "#dcfce7", fg: "#166534" },
+      "ขาด": { bg: "#ffe4e6", fg: "#be123c" },
+      "ลา": { bg: "#dbeafe", fg: "#1d4ed8" },
+      "สาย": { bg: "#fef3c7", fg: "#b45309" }
+    };
+
+    let attendance = {};
+    let uploadedImages = [];
+    let latestReportDataUrl = "";
+
+    const dateInput = document.getElementById("dateInput");
+    const summaryGrid = document.getElementById("summaryGrid");
+    const studentList = document.getElementById("studentList");
+    const photoInput = document.getElementById("photoInput");
+    const photoPreview = document.getElementById("photoPreview");
+    const previewWrap = document.getElementById("previewWrap");
+    const reportPreview = document.getElementById("reportPreview");
+    const reportBtn = document.getElementById("reportBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const setAllPresentBtn = document.getElementById("setAllPresentBtn");
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+    function init() {
+      dateInput.value = new Date().toISOString().slice(0, 10);
+      students.forEach(student => attendance[student.studentId] = "มา");
+      renderStudents();
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const counts = getCounts();
+      summaryGrid.innerHTML = STATUS_LIST.map(status => `
+        <div class="summary-card ${statusClass[status]}">
+          ${status}<span>${counts[status]}</span>
+        </div>
+      `).join("");
+    }
+
+    function getCounts() {
+      return STATUS_LIST.reduce((acc, status) => {
+        acc[status] = Object.values(attendance).filter(v => v === status).length;
+        return acc;
+      }, {});
+    }
+
+    function renderStudents() {
+      studentList.innerHTML = students.map(student => {
+        const current = attendance[student.studentId] || "มา";
+        return `
+          <article class="student-card">
+            <div class="student-head">
+              <div class="num">${student.no}</div>
+              <div class="student-name">
+                <strong>${student.name}</strong>
+                <small>เลขประจำตัว ${student.studentId} · ${student.gender}</small>
+              </div>
+            </div>
+            <div class="status-buttons">
+              ${STATUS_LIST.map(status => `
+                <button class="status-btn ${current === status ? "active" : ""}" data-id="${student.studentId}" data-status="${status}">${status}</button>
+              `).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    studentList.addEventListener("click", event => {
+      const btn = event.target.closest(".status-btn");
+      if (!btn) return;
+      attendance[btn.dataset.id] = btn.dataset.status;
+      renderStudents();
+      renderSummary();
+    });
+
+    setAllPresentBtn.addEventListener("click", () => {
+      students.forEach(student => attendance[student.studentId] = "มา");
+      renderStudents();
+      renderSummary();
+    });
+
+    photoInput.addEventListener("change", async event => {
+      const files = Array.from(event.target.files || []).slice(0, 3);
+      uploadedImages = [];
+      for (const file of files) {
+        const dataUrl = await readFileAsDataUrl(file);
+        uploadedImages.push(dataUrl);
+      }
+      renderPhotoPreview();
+    });
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreview() {
+      photoPreview.innerHTML = uploadedImages.map(src => `<img class="photo-preview" src="${src}" alt="ภาพถ่ายการเข้าแถว" />`).join("");
+    }
+
+    function thaiDate(dateString) {
+      if (!dateString) return "-";
+      const date = new Date(dateString + "T00:00:00");
+      const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+      return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear() + 543}`;
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill = true, stroke = false) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, r = 20) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, r, false, false);
+      ctx.clip();
+      const scale = Math.max(w / img.width, h / img.height);
+      const sw = w / scale;
+      const sh = h / scale;
+      const sx = (img.width - sw) / 2;
+      const sy = (img.height - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      ctx.restore();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 8;
+      roundRect(ctx, x, y, w, h, r, false, true);
+    }
+
+    async function createReportCanvas() {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const SCALE = 2.35; // เพิ่มความละเอียดภาพรายงานให้คมชัดขึ้นสำหรับส่ง LINE
+      const REPORT_W = 1240;
+      const REPORT_H = 1754;
+      const SAFE_LEFT = 70;
+      const SAFE_RIGHT = REPORT_W - 70;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(REPORT_W * SCALE);
+      canvas.height = Math.round(REPORT_H * SCALE);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(SCALE, SCALE);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, REPORT_W, REPORT_H);
+
+      // Decorative background
+      const bg = ctx.createLinearGradient(0, 0, REPORT_W, 300);
+      bg.addColorStop(0, "#eff6ff");
+      bg.addColorStop(.52, "#fdf2f8");
+      bg.addColorStop(1, "#ede9fe");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, REPORT_W, 260);
+      ctx.fillStyle = "rgba(96,165,250,.20)";
+      ctx.beginPath(); ctx.arc(1120, 70, 190, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(244,114,182,.20)";
+      ctx.beginPath(); ctx.arc(100, 225, 170, 0, Math.PI * 2); ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "800 52px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("เช็คชื่อเข้าแถวตอนเช้า", REPORT_W / 2, 82);
+
+      ctx.fillStyle = "#2563eb";
+      ctx.font = "700 30px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("ชั้นมัธยมศึกษาปีที่ 2/2 โรงเรียนบ้านหนองไม้งาม 2", REPORT_W / 2, 128);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "500 25px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText(`ประจำวันที่ ${thaiDate(dateInput.value)}`, REPORT_W / 2, 170);
+
+      ctx.fillStyle = "rgba(255,255,255,.82)";
+      roundRect(ctx, 325, 193, 590, 52, 26, true, false);
+      ctx.fillStyle = "#ec4899";
+      ctx.font = "700 24px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("ชาย 11 คน  หญิง 8 คน  รวม 19 คน", REPORT_W / 2, 228);
+
+      // Table container
+      const marginX = 70;
+      let y = 292;
+      const tableW = REPORT_W - marginX * 2;
+      const headerH = 48;
+      const rowH = 48;
+      const cols = {
+        no: marginX,
+        id: marginX + 86,
+        name: marginX + 245,
+        status: marginX + tableW - 160
+      };
+
+      ctx.fillStyle = "#f8fafc";
+      roundRect(ctx, marginX, y - 14, tableW, headerH + rowH * students.length + 28, 28, true, false);
+      ctx.strokeStyle = "#bfdbfe";
+      ctx.lineWidth = 2;
+      roundRect(ctx, marginX, y - 14, tableW, headerH + rowH * students.length + 28, 28, false, true);
+
+      const tableHeader = ctx.createLinearGradient(marginX, y, marginX + tableW, y);
+      tableHeader.addColorStop(0, "#93c5fd");
+      tableHeader.addColorStop(.58, "#c4b5fd");
+      tableHeader.addColorStop(1, "#f9a8d4");
+      ctx.fillStyle = tableHeader;
+      roundRect(ctx, marginX + 12, y, tableW - 24, headerH, 16, true, false);
+
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "700 22px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("ลำดับ", cols.no + 18, y + 32);
+      ctx.fillText("เลขประจำตัว", cols.id, y + 32);
+      ctx.fillText("ชื่อ-สกุล", cols.name, y + 32);
+      ctx.textAlign = "center";
+      ctx.fillText("สถานะ", cols.status + 80, y + 32);
+
+      y += headerH + 10;
+
+      students.forEach((student, index) => {
+        const status = attendance[student.studentId] || "มา";
+        if (index % 2 === 0) {
+          ctx.fillStyle = "#ffffff";
+          roundRect(ctx, marginX + 12, y - 4, tableW - 24, rowH, 12, true, false);
+        }
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "500 21px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(String(student.no), cols.no + 32, y + 28);
+        ctx.fillText(student.studentId, cols.id, y + 28);
+        ctx.fillText(student.name, cols.name, y + 28);
+
+        const color = statusColors[status];
+        ctx.fillStyle = color.bg;
+        roundRect(ctx, cols.status + 12, y + 5, 136, 34, 17, true, false);
+        ctx.fillStyle = color.fg;
+        ctx.font = "700 20px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(status, cols.status + 80, y + 29);
+
+        y += rowH;
+      });
+
+      y += 22;
+      const counts = getCounts();
+      const summaryX = marginX;
+      const boxW = (tableW - 36) / 4;
+      STATUS_LIST.forEach((status, idx) => {
+        const x = summaryX + idx * (boxW + 12);
+        const c = statusColors[status];
+        ctx.fillStyle = c.bg;
+        roundRect(ctx, x, y, boxW, 74, 20, true, false);
+        ctx.fillStyle = c.fg;
+        ctx.font = "700 24px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(status, x + boxW / 2, y + 30);
+        ctx.font = "800 30px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+        ctx.fillText(`${counts[status]} คน`, x + boxW / 2, y + 62);
+      });
+
+      y += 112;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "700 26px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("ภาพถ่ายการเข้าแถวประจำวัน", marginX, y);
+      y += 22;
+
+      if (uploadedImages.length > 0) {
+        const imgs = await Promise.all(uploadedImages.map(loadImage));
+        const gap = 18;
+        const photoW = uploadedImages.length === 1 ? tableW : (tableW - gap * (uploadedImages.length - 1)) / uploadedImages.length;
+        const photoH = uploadedImages.length === 1 ? 240 : 205;
+        imgs.forEach((img, idx) => {
+          const x = marginX + idx * (photoW + gap);
+          ctx.save();
+          ctx.shadowColor = "rgba(37,99,235,.18)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = "#ffffff";
+          roundRect(ctx, x, y + 6, photoW, photoH, 26, true, false);
+          ctx.restore();
+          drawCoverImage(ctx, img, x, y, photoW, photoH, 24);
+        });
+        y += photoH + 58;
+      } else {
+        ctx.fillStyle = "#f8fafc";
+        roundRect(ctx, marginX, y, tableW, 120, 24, true, false);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.setLineDash([10, 10]);
+        roundRect(ctx, marginX, y, tableW, 120, 24, false, true);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 24px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ไม่ได้แนบภาพถ่าย", REPORT_W / 2, y + 72);
+        y += 165;
+      }
+
+      // Signature V3 - วาดเส้นจริงตรงกลางกระดาษ ไม่ใช้จุดยาวเป็นข้อความ
+      const sigCenterX = REPORT_W / 2;
+      let sigY = Math.max(y, 1548);
+      const lineW = 430;
+      const lineStartX = sigCenterX - lineW / 2;
+      const lineEndX = sigCenterX + lineW / 2;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#334155";
+      ctx.font = "500 24px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("ลงชื่อ", sigCenterX, sigY);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lineStartX, sigY + 28);
+      ctx.lineTo(lineEndX, sigY + 28);
+      ctx.stroke();
+
+      ctx.font = "500 24px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("ครูประจำชั้น", sigCenterX, sigY + 64);
+
+      ctx.font = "700 24px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("(นายนิวัฒน์ พรมประโคน)", sigCenterX, sigY + 104);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "400 18px 'Sukhumvit Set', 'Sukhumvit', 'Prompt', 'Noto Sans Thai', 'Tahoma', sans-serif";
+      ctx.fillText("รายงานนี้สร้างจากระบบเช็คชื่อเข้าแถวตอนเช้า · เวอร์ชันลายเซ็นกลาง V3", REPORT_W / 2, 1715);
+
+      return canvas;
+    }
+
+    async function generateReport(showAndDownload = false) {
+      reportBtn.disabled = true;
+      reportBtn.textContent = "กำลังสร้างรายงาน...";
+      try {
+        const canvas = await createReportCanvas();
+        latestReportDataUrl = canvas.toDataURL("image/png", 1.0);
+        reportPreview.src = latestReportDataUrl;
+        previewWrap.classList.add("show");
+        setTimeout(() => previewWrap.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+        if (showAndDownload) downloadReport();
+      } finally {
+        reportBtn.disabled = false;
+        reportBtn.textContent = "สร้างรายงานเป็นภาพ";
+      }
+    }
+
+    function downloadReport() {
+      if (!latestReportDataUrl) return;
+      const a = document.createElement("a");
+      const dateName = dateInput.value || "วันนี้";
+      a.href = latestReportDataUrl;
+      a.download = `รายงานเช็คชื่อเข้าแถว_ม2-2_${dateName}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    reportBtn.addEventListener("click", () => generateReport(true));
+    downloadBtn.addEventListener("click", downloadReport);
+    scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    init();
+  </script>
+</body>
+</html>
